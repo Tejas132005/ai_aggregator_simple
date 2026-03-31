@@ -7,5 +7,3 @@ langchain-groq
 python-dotenv
 pydantic
 aiohttp
-sqlalchemy
-aiosqlite

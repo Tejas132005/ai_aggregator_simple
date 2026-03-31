@@ -3,85 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Chat Aggregator | Professional Edition</title>
-    <meta name="description" content="Compare responses from multiple LLMs side-by-side. Powered by LLaMA, Gemma, and Groq.">
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>AI Multi-Model Chat Aggregator | Parallel LLM Comparison</title>
+    <meta name="description" content="Compare LLaMA, Gemma, and Groq LLMs side-by-side with a single prompt.">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
 </head>
-<body data-bs-theme="dark">
+<body>
 
-<div class="app-container d-flex">
-    <!-- Main Chat Area -->
-    <main class="chat-main d-flex flex-column flex-grow-1">
-        <header class="chat-header d-flex align-items-center justify-content-between p-3 border-bottom border-secondary">
-            <h1 class="h5 mb-0 fw-bold"><i class="bi bi-cpu text-primary me-2"></i> AI Aggregator</h1>
-            <button type="button" class="btn btn-outline-light btn-sm" id="new-chat-btn">
-                <i class="bi bi-plus-lg me-1"></i> New Chat
-            </button>
-        </header>
+<div class="container py-5">
+    <!-- Header -->
+    <header class="hero-section mb-5">
+        <h1 class="hero-title" id="main-title">AI Multi-Model Aggregator</h1>
+        <p class="text-secondary opacity-75">One prompt, three perspectives. Compare responses from leading LLMs simultaneously.</p>
+    </header>
 
-        <!-- Message Feed -->
-        <div id="message-feed" class="flex-grow-1 overflow-auto p-4 d-flex flex-column gap-4">
-            <div id="empty-state" class="text-center my-auto opacity-50">
-                <i class="bi bi-chat-dots display-1 mb-3"></i>
-                <h2>How can I help you today?</h2>
-                <p>Select multiple models to compare their perspectives in one turn.</p>
+    <!-- Chat Interface -->
+    <main class="chat-container">
+        <div class="chat-input-card">
+            <div class="mb-3">
+                <textarea 
+                    class="form-control" 
+                    id="chat-prompt" 
+                    placeholder="Enter your prompt here (e.g., Explain quantum entanglement to a 5-year old)..." 
+                    rows="3"
+                ></textarea>
             </div>
-        </div>
 
-        <!-- Input Area -->
-        <div class="chat-input-wrapper p-4">
-            <div class="container-md max-width-800">
-                <div class="input-card border border-secondary p-3 rounded-4 shadow-sm">
-                    <!-- Model Selector -->
-                    <div class="d-flex align-items-center gap-3 mb-2 small opacity-75">
-                         <span class="fw-bold"><i class="bi bi-robot me-1"></i> Active Models:</span>
-                         <div class="btn-group btn-group-sm" role="group">
-                            <input type="checkbox" class="btn-check" id="model-llama" checked autocomplete="off">
-                            <label class="btn btn-outline-primary btn-sm rounded-pill px-3" for="model-llama">LLaMA 3.2</label>
-                            
-                            <input type="checkbox" class="btn-check" id="model-gemma" checked autocomplete="off">
-                            <label class="btn btn-outline-warning btn-sm rounded-pill px-3 mx-2" for="model-gemma">Gemma 3</label>
-                            
-                            <input type="checkbox" class="btn-check" id="model-groq" checked autocomplete="off">
-                            <label class="btn btn-outline-success btn-sm rounded-pill px-3" for="model-groq">Groq (Llama-3.3)</label>
-                         </div>
-                    </div>
-
-                    <!-- Prompt Field -->
-                    <div class="d-flex align-items-end gap-2">
-                        <textarea 
-                            id="chat-prompt" 
-                            class="form-control bg-transparent border-0 text-white shadow-none p-0" 
-                            placeholder="Message AI Aggregator..." 
-                            rows="2"
-                        ></textarea>
-                        <button type="button" class="btn btn-primary rounded-circle p-2 shadow flex-shrink-0" id="submit-btn">
-                            <i class="bi bi-arrow-up"></i>
-                        </button>
-                    </div>
+            <!-- Model Selection -->
+            <div class="checkbox-group mb-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="groq" id="check-groq" checked>
+                    <label class="form-check-label" for="check-groq">Groq (Llama-3.3)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="llama" id="check-llama">
+                    <label class="form-check-label" for="check-llama">LLaMA 3.2</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="gemma" id="check-gemma">
+                    <label class="form-check-label" for="check-gemma">Gemma 3</label>
                 </div>
             </div>
+
+            <div class="d-flex justify-content-center">
+                <button class="btn btn-primary btn-lg" id="submit-btn" type="submit">Execute Comparison</button>
+            </div>
         </div>
+
+        <!-- Single column vertical layout for responses -->
+        <div class="row g-4" id="results-container">
+            <!-- LLaMA Panel -->
+            <div class="col-12" id="panel-llama">
+                <section class="model-response-card">
+                    <div class="model-header">
+                        <span class="model-dot dot-llama"></span>
+                        <h3 class="h6 mb-0">LLaMA 3.2 Response</h3>
+                    </div>
+                    <div id="spinner-llama" class="loading-spinner"></div>
+                    <div id="content-llama" class="response-content">Ready for comparison...</div>
+                    <div id="error-llama" class="error-message"></div>
+                </section>
+            </div>
+
+            <!-- Gemma Panel -->
+            <div class="col-12" id="panel-gemma">
+                <section class="model-response-card">
+                    <div class="model-header">
+                        <span class="model-dot dot-gemma"></span>
+                        <h3 class="h6 mb-0">Gemma 3 Response</h3>
+                    </div>
+                    <div id="spinner-gemma" class="loading-spinner"></div>
+                    <div id="content-gemma" class="response-content">Ready for comparison...</div>
+                    <div id="error-gemma" class="error-message"></div>
+                </section>
+            </div>
+
+            <!-- Groq Panel -->
+            <div class="col-12" id="panel-groq">
+                <section class="model-response-card">
+                    <div class="model-header">
+                        <span class="model-dot dot-groq"></span>
+                        <h3 class="h6 mb-0">Groq (Llama-3.3) Response</h3>
+                    </div>
+                    <div id="spinner-groq" class="loading-spinner"></div>
+                    <div id="content-groq" class="response-content">Ready for comparison...</div>
+                    <div id="error-groq" class="error-message"></div>
+                </section>
+            </div>
+        </div>
+
     </main>
 
-    <!-- Sidebar (Right Side) -->
-    <aside class="history-sidebar border-start border-secondary p-3 overflow-auto">
-        <h6 class="text-uppercase small mb-4 opacity-75 fw-bold"><i class="bi bi-clock-history me-2"></i> Recent History</h6>
-        <div id="history-list" class="d-flex flex-column gap-2">
-            <div class="text-center p-5 opacity-25">No history yet</div>
-        </div>
-    </aside>
+    <footer class="mt-5 text-center text-secondary opacity-50 small">
+        <p>&copy; 2026 AI Multi-Model Chat Aggregator | Senior AI Engineer Implementation</p>
+    </footer>
 </div>
 
-<!-- Scripts -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Logic script -->
 <script src="script.js"></script>
 </body>
 </html>

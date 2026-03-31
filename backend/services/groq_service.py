@@ -7,7 +7,7 @@ load_dotenv()
 class GroqService:
     def __init__(self):
         self.llm = ChatGroq(
-            model="openai/gpt-oss-120b", # Groq model id, usually people use 3.3 70b
+            model="llama-3.3-70b-versatile", # Groq model id, usually people use 3.3 70b
             api_key=os.getenv("GROQ_API_KEY")
         )
 
