@@ -4,7 +4,7 @@ A production-ready web application built with **FastAPI**, **LangChain**, and **
 
 ## 🛠 Tech Stack
 - **Backend**: FastAPI (Async), LangChain, LangGraph, Ollama, Groq API, Python-dotenv.
-- **Frontend**: Vanilla HTML/CSS/JavaScript, Bootstrap 5 (Responsive Layout).
+- **Frontend**: Vanilla HTML / CSS / JavaScript, Bootstrap 5 (Responsive Layout).
 
 ## 📁 Project Structure
 ```text
